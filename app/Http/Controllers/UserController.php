@@ -54,8 +54,11 @@ class UserController extends Controller
         // (karena Auth::attempt membandingkan hash, bukan string mentah).
         $validated['password'] = Hash::make($validated['password']);
 
+        $role = $validated['role'] ?? 'mahasiswa';
+        unset($validated['role']);
+
         $user = new User($validated); // hanya mengisi field yang ada di $fillable
-        $user->role = 'mahasiswa';
+        $user->role = $role; // set role secara eksplisit (tidak melalui mass assignment)
         $user->save();
 
         return redirect()
@@ -88,7 +91,13 @@ class UserController extends Controller
             // supaya password lama tidak tertimpa hash dari string kosong.
             unset($validated['password']);
         }
+        $role = $validated['role'] ?? null;
+        unset($validated['role']);
+
         $user->fill($validated); // isi field fillable lainnya (name, email, nim_nip, [password])
+        if ($role !== null) {
+            $user->role = $role; // set role secara eksplisit (tidak melalui mass assignment)
+        }
         $user->save();
 
         return redirect()

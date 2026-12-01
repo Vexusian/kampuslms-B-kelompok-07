@@ -78,4 +78,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(ImportLog::class);
     }
+
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('dashboard.stats.admin');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('dashboard.stats.admin');
+        });
+    }
 }

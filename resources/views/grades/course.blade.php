@@ -145,7 +145,7 @@
                         <tbody>
                             @foreach ($assignment->submissions as $idx => $submission)
                                 @php
-                                    $isLate = $submission->submitted_at && $assignment->due_at && $submission->submitted_at->isAfter($assignment->due_at);
+                                    $isLate = (bool) $submission->is_late;
                                     $grade = $submission->grade;
                                 @endphp
                                 <tr class="grade-row">

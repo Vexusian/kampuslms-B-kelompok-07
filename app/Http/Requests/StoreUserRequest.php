@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreUserRequest extends FormRequest
 {
     /**
-     * TODO: Ganti dengan Policy pada minggu ke‑7.
+     * Akses CRUD pengguna dibatasi oleh middleware role:admin pada definisi route.
      */
     public function authorize(): bool
     {

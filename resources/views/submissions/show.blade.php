@@ -1,7 +1,7 @@
 <x-layout title="Detail Pengumpulan Tugas - {{ $submission->assignment->title }}">
     @php
         $user = auth()->user();
-        $isLate = $submission->submitted_at && $submission->assignment->due_at && $submission->submitted_at->isAfter($submission->assignment->due_at);
+        $isLate = (bool) $submission->is_late;
     @endphp
 
     <div class="mb-4">

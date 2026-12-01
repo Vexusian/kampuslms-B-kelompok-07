@@ -192,7 +192,7 @@ class AssignmentController extends Controller
         $file = $request->file('file');
         $originalFilename = $file->getClientOriginalName();
         $storedPath = $file->store('submissions/' . $assignment->id, 'local');
-        $isLate = $assignment->due_at ? now()->greaterThan($assignment->due_at) : false;
+        $isLate = $assignment->isPastDeadline();
 
         $existing = Submission::where('assignment_id', $assignment->id)
             ->where('user_id', $user->id)

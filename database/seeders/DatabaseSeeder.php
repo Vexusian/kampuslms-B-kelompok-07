@@ -156,6 +156,7 @@ class DatabaseSeeder extends Seeder
                         'user_id' => $student->id,
                         'content' => fake()->paragraphs(3, true),
                         'submitted_at' => $submittedAt,
+                        'is_late' => $isLate,
                     ]);
 
                     // Sekitar 60% submission diberi nilai

@@ -43,6 +43,7 @@
         @endif
     </form>
 
+    <div class="table-responsive">
     <table>
         <thead>
             <tr>
@@ -77,6 +78,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 
     <div class="mt-4">
         {{ $users->links() }}

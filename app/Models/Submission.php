@@ -111,6 +111,15 @@ class Submission extends Model
     //
     protected static function booted(): void
     {
+        static::creating(function (Submission $submission) {
+            if (! array_key_exists('is_late', $submission->getAttributes())) {
+                $dueAt = $submission->assignment?->due_at;
+                $submission->is_late = $submission->submitted_at && $dueAt
+                    ? $submission->submitted_at->greaterThan($dueAt)
+                    : false;
+            }
+        });
+
         static::saved(function (Submission $submission) {
             \Illuminate\Support\Facades\Cache::forget('dashboard.stats.admin');
             if ($submission->user_id) {

@@ -29,6 +29,7 @@
         <i class="fas fa-file-arrow-up" style="color: #2563eb; margin-right: 0.35rem;"></i> Daftar Mahasiswa yang Sudah Mengumpulkan
     </h2>
 
+    <div class="table-responsive">
     <table>
         <thead>
             <tr>
@@ -45,7 +46,7 @@
         <tbody>
             @forelse ($submissions as $index => $submission)
                 @php
-                    $isLate = $submission->submitted_at && $assignment->due_at && $submission->submitted_at->isAfter($assignment->due_at);
+                    $isLate = (bool) $submission->is_late;
                 @endphp
                 <tr>
                     <td style="text-align: center; color: #64748b;">
@@ -115,6 +116,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 
     <div class="mt-4 mb-6">
         {{ $submissions->links() }}
@@ -124,6 +126,7 @@
         <h2 style="font-size: 1.15rem; margin-top: 2rem; margin-bottom: 0.75rem; color: #991b1b;">
             <i class="fas fa-user-xmark" style="color: #ef4444; margin-right: 0.35rem;"></i> Daftar Mahasiswa yang Belum Mengumpulkan ({{ $unsubmittedStudents->count() }})
         </h2>
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -150,5 +153,6 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     @endif
 </x-layout>

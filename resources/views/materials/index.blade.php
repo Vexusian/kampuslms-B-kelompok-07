@@ -25,6 +25,7 @@
         @endcan
     </div>
 
+    <div class="table-responsive">
     <table>
         <thead>
             <tr>
@@ -131,6 +132,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 
     <div class="mt-4">
         {{ $materials->links() }}

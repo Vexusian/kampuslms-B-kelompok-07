@@ -121,6 +121,7 @@
             </a>
         </div>
 
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -192,6 +193,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     {{-- Daftar Tugas Terbaru / Mendekati Deadline (Khusus Mahasiswa & Dosen) --}}
@@ -203,6 +205,7 @@
                     {{ $user && $user->role === 'mahasiswa' ? 'Tugas Pada Mata Kuliah Anda' : 'Penugasan Terbaru' }}
                 </h2>
             </div>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -249,6 +252,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     @endif
 

@@ -1,63 +1,83 @@
-# Kampus LMS
+# KampusLMS — Kelompok 07 (Kelas B)
 
-> 🌐 **Live Deployment (Produksi):**  
-> **URL Publik (HTTPS):** [https://kampuslms-b-kelompok-07-production.up.railway.app](https://kampuslms-b-kelompok-07-production.up.railway.app)  
-> *Aplikasi telah aktif (live) di domain publik dengan sertifikat SSL/TLS (HTTPS) terverifikasi.*
+**Aplikasi Produksi (HTTPS):** [https://kampuslms-b-kelompok-07-production.up.railway.app](https://kampuslms-b-kelompok-07-production.up.railway.app)
 
----
-
-## Nama Proyek
-
-**Kampus LMS**
-
-Kampus LMS merupakan sistem manajemen pembelajaran (*Learning Management System*) yang dikembangkan menggunakan **Laravel 12.x**. Sistem ini memfasilitasi interaksi antara dosen dan mahasiswa dalam pengelolaan mata kuliah, materi, penugasan, pengumpulan berkas tugas privat, penilaian, serta sistem notifikasi asinkron berbasis event dan antrean (*queue*).
+KampusLMS adalah sistem manajemen pembelajaran berbasis web menggunakan Laravel 12 untuk pengelolaan mata kuliah, materi perkuliahan, penugasan, pengumpulan berkas privat, penilaian, serta notifikasi asinkron melalui database queue.
 
 ---
 
-## Anggota Kelompok
+## Anggota dan Pembagian Kerja
 
-| No. | Nama | NIM | Peran |
+Pembagian kerja berikut disusun berdasarkan riwayat kontribusi pada repositori (`git shortlog`):
+
+| Nama | NIM | Akun Git | Bagian yang Dikerjakan |
 |---|---|---|---|
-| 1 | Tresia Uyang | 10241072 | UI/UX |
-| 2 | Vanessa Marie Tandiarru | 10251118 | Frontend |
-| 3 | Wahyu Ramadan | 10241074 | Backend |
-| 4 | Zalfa Putri Sopyandi | 10241076 | Database |
+| Vanessa Marie Tandiarru | 10251118 | `Vexusian` / `Vanessa Marie Tandiarru` | Autentikasi & otorisasi (Policy/Gate), caching dashboard, fitur impor/ekspor CSV & XLSX (`DataExchangeController`), konfigurasi deployment Railway/Docker, serta perbaikan konsistensi penugasan |
+| Wahyu Ramadan | 10241074 | `wahyyrmdann` / `forbidenperson` | Inisialisasi proyek, sistem event & queue notifikasi (`NotificationController`, Listeners), pengelolaan materi, serta refactoring `DataExchangeService` dan fitur diferensiasi |
+| Zalfa Putri Sopyandi | 10241076 | `ZalfaPutriSopyandi` / `Zalfa Putri` | Perancangan skema database & migrasi, pengujian fitur & keamanan (`Minggu14FeatureTest`), validasi upload materi, serta perbaikan tampilan mata kuliah |
+| Tresia Uyang | 10241072 | `10241072-jpg` / `Tresia` | Antarmuka Blade UI, penyesuaian pesan notifikasi, pengujian akun demo & responsivitas mobile, serta dokumentasi praktikum |
 
 ---
 
-## Kebutuhan Sistem (System Requirements)
+## Fitur
 
-- **PHP**: ^8.2 atau 8.3+
-- **Composer**: ^2.x
-- **Basis Data**: MySQL 8.x / MariaDB 11.x (atau SQLite untuk testing)
-- **Node.js & npm**: Node 18+ & npm 9+
-- **Ekstensi PHP**: `pdo`, `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`, `curl`
+### Fitur Wajib
+- **Autentikasi & Otorisasi Berbasis Peran:** Pemisahan hak akses untuk `admin`, `dosen`, dan `mahasiswa` dengan middleware role, Laravel Policy (`Gate::authorize`), serta proteksi login (`throttle:5,1`).
+- **Mata Kuliah & Enrollment:** Pengelolaan mata kuliah oleh admin, penugasan dosen pengampu, dan pendaftaran mahasiswa ke kelas.
+- **Materi Perkuliahan:** Unggah materi berbentuk teks, tautan eksternal, atau berkas privat (PDF/DOC/PPT) yang dilindungi otorisasi saat diunduh.
+- **Penugasan & Pengumpulan Tugas:** Pembuatan tugas dengan batas waktu (`due_at`), opsi keterlambatan (`allow_late`), pencatatan status tepat waktu/terlambat di server, penyimpanan berkas di disk privat (`storage/app/private`), dan proteksi unduhan anti-IDOR.
+- **Penilaian & Rekap Nilai:** Pemberian nilai (0–100) serta umpan balik oleh dosen pengampu dan halaman rekap nilai per mata kuliah.
+- **Notifikasi Asinkron:** Pengiriman notifikasi tugas baru dan nilai masuk melalui Event, Listener (`ShouldQueue`), dan database queue worker.
+- **REST API:** Endpoint terproteksi Laravel Sanctum untuk autentikasi token, mata kuliah, tugas, pengumpulan, penilaian, dan notifikasi.
+
+### Fitur Diferensiasi: Impor & Ekspor Data Akademik (CSV / XLSX)
+- Impor data mahasiswa massal dan impor nilai mata kuliah oleh dosen pengampu melalui `DataExchangeController`, `DataExchangeService`, dan `SimpleSpreadsheetService`.
+- Ekspor rekapitulasi nilai akhir dan huruf mutu dalam format CSV dan XLSX dengan sanitasi formula injection.
+- Pencatatan riwayat proses impor ke tabel `import_logs` beserta validasi batas skor, kepesertaan kelas, dan pencegahan overwrite role admin/dosen.
 
 ---
 
-## Cara Instalasi & Menjalankan Proyek
+## Teknologi
+- **Backend:** PHP ^8.2 (8.3/8.4), Laravel 12
+- **Database:** MySQL 8.x (SQLite `:memory:` untuk automated test)
+- **Frontend:** Laravel Blade, Vite
+- **Queue & Cache:** Database Queue & Database Cache
+- **API Auth:** Laravel Sanctum
 
-1. **Clone Repository:**
+---
+
+## Instalasi Lokal
+
+### Kebutuhan Sistem
+- PHP ^8.2 dengan ekstensi `pdo`, `pdo_mysql`, `pdo_sqlite`, `fileinfo`, `mbstring`, `openssl`, `curl`, `zip`
+- Composer ^2.x
+- MySQL 8.x / MariaDB 11.x
+- Node.js 18+ & npm
+
+### Langkah Instalasi
+
+1. **Clone repositori:**
    ```bash
    git clone https://github.com/Vexusian/kampuslms-B-kelompok-07.git
    cd kampuslms-B-kelompok-07
    ```
 
-2. **Pasang Dependensi PHP & Frontend:**
+2. **Pasang dependensi PHP dan frontend:**
    ```bash
    composer install
    npm install
    ```
 
-3. **Salin Konfigurasi Environment:**
+3. **Salin berkas environment dan buat key aplikasi:**
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
 
-4. **Konfigurasi Basis Data & Queue di `.env`:**
-   Sesuaikan kredensial database dan pastikan koneksi queue disetel ke `database`:
+4. **Sesuaikan `.env` untuk database, zona waktu, dan queue:**
    ```env
+   APP_TIMEZONE=Asia/Jakarta
+
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
@@ -68,139 +88,78 @@ Kampus LMS merupakan sistem manajemen pembelajaran (*Learning Management System*
    QUEUE_CONNECTION=database
    ```
 
-5. **Jalankan Migrasi & Seeder Database:**
+5. **Jalankan migrasi dan seeder:**
    ```bash
-   php artisan migrate
-   # (Opsional) jika ingin mengisi dummy data:
-   # php artisan db:seed
+   php artisan migrate --seed
    ```
+   *(Jika hanya ingin mengisi 3 akun demo dasar tanpa data dummy penuh, gunakan `php artisan db:seed --class=DemoAccountSeeder`.)*
 
-6. **Tautkan Storage (Symlink Berkas Publik):**
+6. **Tautkan storage dan jalankan aplikasi:**
    ```bash
    php artisan storage:link
+   php artisan serve
+   ```
+   Untuk memproses antrean notifikasi di terminal terpisah:
+   ```bash
+   php artisan queue:work
    ```
 
-7. **Jalankan Aplikasi & Asset Bundler:**
-   - Jalankan web server Laravel:
-     ```bash
-     php artisan serve
-     ```
-   - Jalankan Vite (di terminal terpisah):
-     ```bash
-     npm run dev
-     ```
+---
+
+## Akun Demo
+
+Akun standar yang disediakan oleh `DemoAccountSeeder` dan `DatabaseSeeder`:
+
+| Peran | Email | Password Lokal Default |
+|---|---|---|
+| Admin | `admin@kampuslms.test` | `password` |
+| Dosen | `dosen@kampuslms.test` | `password` |
+| Mahasiswa | `mahasiswa@kampuslms.test` | `password` |
+
+*Catatan: Pada server produksi, nilai password akun demo mengikuti variabel environment `DEMO_PASSWORD` jika dikonfigurasi.*
 
 ---
 
-## Konfigurasi Antrean (Queue) & Background Worker
+## Menjalankan Pengujian Otomatis
 
-LMS ini menggunakan arsitektur **Event-Driven Architecture** yang dipadukan dengan **Laravel Database Queue Worker**. Hal ini memastikan pengiriman notifikasi massal (misalnya ke puluhan mahasiswa di dalam satu mata kuliah) berjalan di latar belakang (*background*) tanpa membebani atau memperlambat respon HTTP (*HTTP response time*) bagi dosen.
-
-### 1. Pengaturan `.env`
-Koneksi antrean diatur pada berkas `.env`:
-```env
-QUEUE_CONNECTION=database
-```
-Nilai ini memberitahu Laravel untuk menyimpan antrean job ke tabel `jobs` di basis data MySQL.
-
-### 2. Tabel Antrean (`jobs`)
-Tabel antrean telah disediakan melalui migration resmi Laravel:
-```bash
-# Membuat migrasi tabel jobs (jika memulai dari scratch):
-php artisan queue:table
-
-# Menjalankan migrasi untuk membuat tabel 'jobs', 'failed_jobs', dan 'job_batches':
-php artisan migrate
-```
-
-### 3. Implementasi `ShouldQueue` pada Komponen Notifikasi
-Seluruh listener dan notifikasi mengimplementasikan kontrak `Illuminate\Contracts\Queue\ShouldQueue`:
-
-- **Peristiwa A: Tugas Baru Dipublikasikan**
-  - **Event**: `App\Events\AssignmentPublished`
-  - **Listener**: `App\Listeners\SendAssignmentPublishedNotification implements ShouldQueue`
-  - **Notification**: `App\Notifications\NewAssignmentNotification implements ShouldQueue`
-  - **Mekanisme**: Saat dosen mempublikasikan tugas baru, listener dieksekusi secara asinkron di antrean untuk mengambil seluruh mahasiswa terdaftar dan mengirim `NewAssignmentNotification` ke database mereka.
-
-- **Peristiwa B: Nilai Diberikan**
-  - **Event**: `App\Events\GradeSubmitted`
-  - **Listener**: `App\Listeners\SendGradeSubmittedNotification implements ShouldQueue`
-  - **Notification**: `App\Notifications\GradeSubmittedNotification implements ShouldQueue`
-  - **Mekanisme**: Saat dosen menyimpan nilai dan umpan balik, listener berjalan di background untuk mengirimkan notifikasi khusus ke mahasiswa pemilik tugas.
-
-- **Ketahanan & Retry Policy**:
-  - `public int $tries = 3;` (Job akan dicoba maksimal 3 kali jika terjadi kegagalan jaringan/database).
-  - `backoff(): array [10, 30, 60]` (Jeda percobaan ulang eksponensial: 10s, 30s, 60s).
-  - `failed()` method mencatat kegagalan permanen ke berkas `storage/logs/laravel.log`.
-
----
-
-### 4. Cara Menjalankan Background Worker
-
-Agar antrean yang masuk ke tabel `jobs` dapat segera diproses dan notifikasi terkirim, jalankan background worker pada terminal terpisah:
-
-#### A. Mode Standar (Production & Uji Coba)
-Menjalankan worker antrean secara berkelanjutan:
-```bash
-php artisan queue:work
-```
-
-#### B. Mode Development / Hot-Reload (Sangat Disarankan saat Koding)
-Memuat ulang kode PHP secara otomatis saat Anda mengubah file tanpa perlu me-restart worker:
-```bash
-php artisan queue:listen
-```
-
-#### C. Menjalankan Worker dengan Opsi Spesifik
-Menentukan batas percobaan ulang (*tries*), batas waktu timeout (*timeout*), dan koneksi queue:
-```bash
-php artisan queue:work database --queue=default --tries=3 --timeout=60
-```
-
-#### D. Memproses Satu Job Saja (Untuk Debugging/Testing Manual)
-```bash
-php artisan queue:work --once
-```
-
----
-
-### 5. Manajemen Job Gagal (*Failed Jobs*)
-
-Jika terjadi kendala eksternal yang menyebabkan job gagal setelah 3 kali percobaan:
-
-- **Melihat daftar job yang gagal:**
-  ```bash
-  php artisan queue:failed
-  ```
-- **Menjalankan ulang seluruh job yang gagal:**
-  ```bash
-  php artisan queue:retry all
-  ```
-- **Menjalankan ulang satu job tertentu berdasarkan ID/UUID:**
-  ```bash
-  php artisan queue:retry <id_atau_uuid>
-  ```
-- **Membersihkan / menghapus seluruh riwayat job yang gagal:**
-  ```bash
-  php artisan queue:flush
-  ```
-
----
-
-## Menjalankan Pengujian Otomatis (Testing)
-
-Proyek ini dilengkapi dengan unit test dan feature test otomatis untuk memverifikasi autentikasi, otorisasi IDOR, pengunggahan berkas privat, serta alur Event, Listener, dan Notification:
+Seluruh pengujian berjalan menggunakan SQLite `:memory:` sesuai `phpunit.xml`:
 
 ```bash
-# Menjalankan seluruh pengujian (Feature & Unit)
+# Jalankan seluruh feature & unit test
 php artisan test
 
-# Menjalankan pengujian khusus alur Event, Listener, dan Notifikasi
+# Jalankan test spesifik
 php artisan test --filter=NotificationWorkflowTest
 ```
 
 ---
 
+## Deployment
+
+Aplikasi di-deploy ke **Railway** menggunakan `Dockerfile` (`php:8.4-apache`) dengan layanan **MySQL 8.0** dan environment produksi (`APP_ENV=production`, `APP_DEBUG=false`, `QUEUE_CONNECTION=database`).
+
+Ringkasan perintah manajemen antrean di server:
+```bash
+php artisan queue:work database --queue=default --tries=3 --timeout=60
+php artisan queue:failed
+php artisan queue:retry all
+```
+
+Langkah deployment lengkap dari awal beserta bukti pengujian keamanan produksi tercatat di [docs/deployment.md](docs/deployment.md).
+
+---
+
+## Struktur Dokumentasi
+
+- [docs/api.md](docs/api.md) — kontrak endpoint REST API Sanctum
+- [docs/keamanan.md](docs/keamanan.md) — daftar titik rawan keamanan, proteksi Policy/middleware, dan test penutupnya
+- [docs/performa.md](docs/performa.md) — pengukuran query N+1, eager loading, indexing, dan caching
+- [docs/deployment.md](docs/deployment.md) — panduan deployment Railway dan hasil verifikasi keamanan produksi
+- [docs/debugging.md](docs/debugging.md) — studi kasus debugging sepanjang semester dan test pencegah regresinya
+- `docs/integrasi.md` — dokumentasi uji alur penuh di server produksi *(dibuat setelah pengujian produksi dijalankan)*
+
+---
+
 ## Lisensi
 
-Proyek ini dilisensikan di bawah [MIT License](LICENSE).
+Proyek ini menggunakan [MIT License](LICENSE).

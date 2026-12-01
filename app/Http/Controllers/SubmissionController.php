@@ -58,7 +58,7 @@ class SubmissionController extends Controller
         $validated = $request->validated();
 
         // Hitung status keterlambatan di sisi server berdasarkan due_at
-        $isLate = $assignment->due_at ? now()->greaterThan($assignment->due_at) : false;
+        $isLate = $assignment->isPastDeadline();
 
         // Tolak jika batas waktu berakhir dan pengumpulan terlambat dilarang (sebelum berkas disimpan)
         if (! $assignment->allow_late && $isLate) {

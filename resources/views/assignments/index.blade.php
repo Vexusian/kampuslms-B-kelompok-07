@@ -8,6 +8,12 @@
     @php
         $user = auth()->user();
         $rolePrefix = ($user && $user->role === 'mahasiswa') ? 'mahasiswa' : 'dosen';
+        $tzShortLabel = match (config('app.timezone', 'Asia/Jakarta')) {
+            'Asia/Jakarta', 'Asia/Pontianak' => 'WIB',
+            'Asia/Makassar' => 'WITA',
+            'Asia/Jayapura' => 'WIT',
+            default => now()->format('T'),
+        };
     @endphp
 
     <div class="flex flex-between mb-6" style="flex-wrap: wrap; gap: 1rem;">
@@ -17,13 +23,20 @@
                 Mata Kuliah: <strong>{{ $course->code }} - {{ $course->name }}</strong>
             </p>
         </div>
-        @can('create', [App\Models\Assignment::class, $course])
-            <a href="{{ route('dosen.courses.assignments.create', $course->id) }}" class="btn btn-success">
-                <i class="fas fa-plus"></i> Tambah Tugas
-            </a>
-        @endcan
+        <div class="flex gap-2" style="align-items: center; flex-wrap: wrap;">
+            <div style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 0.45rem 0.85rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600;">
+                <i class="fas fa-clock" style="color: #2563eb; margin-right: 0.3rem;"></i>
+                Waktu Sekarang: <span data-server-clock>{{ now()->format('d M Y, H:i:s') }} {{ $tzShortLabel }}</span>
+            </div>
+            @can('create', [App\Models\Assignment::class, $course])
+                <a href="{{ route('dosen.courses.assignments.create', $course->id) }}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Tambah Tugas
+                </a>
+            @endcan
+        </div>
     </div>
 
+    <div class="table-responsive">
     <table>
         <thead>
             <tr>
@@ -38,7 +51,7 @@
         <tbody>
             @forelse ($assignments as $index => $assignment)
                 @php
-                    $isPast = $assignment->due_at && $assignment->due_at->isPast();
+                    $isPast = $assignment->isPastDeadline();
                 @endphp
                 <tr>
                     <td style="text-align: center; color: #64748b;">
@@ -48,18 +61,16 @@
                         <strong style="color: #0f172a;">{{ $assignment->title }}</strong>
                     </td>
                     <td style="color: #475569; font-size: 0.9rem;">
-                        <i class="far fa-clock"></i> {{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') : 'Tidak ditentukan' }}
+                        <i class="far fa-clock"></i> {{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') . ' ' . $tzShortLabel : 'Tidak ditentukan' }}
                     </td>
                     <td>
-                        @if ($isPast)
-                            <span style="padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; background: #fee2e2; color: #991b1b;">
-                                Berakhir
-                            </span>
-                        @else
-                            <span style="padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; background: #d1fae5; color: #065f46;">
-                                Aktif
-                            </span>
-                        @endif
+                        <span data-deadline-badge
+                              @if($assignment->due_at) data-due-ms="{{ $assignment->due_at->getTimestampMs() }}" @endif
+                              data-active-text="Aktif"
+                              data-expired-text="Berakhir"
+                              style="padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; background: {{ $isPast ? '#fee2e2' : '#d1fae5' }}; color: {{ $isPast ? '#991b1b' : '#065f46' }};">
+                            {{ $isPast ? 'Berakhir' : 'Aktif' }}
+                        </span>
                     </td>
                     <td style="text-align: center;">
                         @can('viewAny', [App\Models\Submission::class, $assignment])
@@ -128,8 +139,11 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 
     <div class="mt-4">
         {{ $assignments->links() }}
     </div>
+
+    <x-realtime-deadline-script />
 </x-layout>

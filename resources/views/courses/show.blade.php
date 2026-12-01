@@ -171,6 +171,7 @@
             @endif
 
             {{-- Tabel Mahasiswa Terdaftar --}}
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -209,6 +210,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     @endcan
 
@@ -223,7 +225,8 @@
                     Lihat Semua <i class="fas fa-chevron-right" style="font-size: 0.8rem;"></i>
                 </a>
             </div>
-            <table style="table-layout: fixed; width: 100%;">
+            <div class="table-responsive">
+            <table style="width: 100%; min-width: 580px;">
                 <thead>
                     <tr>
                         <th>Judul Materi</th>
@@ -279,6 +282,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     @endif
 
@@ -293,7 +297,8 @@
                     Lihat Semua <i class="fas fa-chevron-right" style="font-size: 0.8rem;"></i>
                 </a>
             </div>
-            <table style="table-layout: fixed; width: 100%;">
+            <div class="table-responsive">
+            <table style="width: 100%; min-width: 580px;">
                 <thead>
                     <tr>
                         <th>Judul Tugas</th>
@@ -304,7 +309,7 @@
                 </thead>
                 <tbody>
                     @foreach ($course->assignments->sortByDesc('due_at')->take(3) as $assignment)
-                        @php $isPast = $assignment->due_at && $assignment->due_at->isPast(); @endphp
+                        @php $isPast = $assignment->isPastDeadline(); @endphp
                         <tr>
                             <td>
                                 <strong style="color: #0f172a; display: block; word-break: break-word;">{{ $assignment->title }}</strong>
@@ -313,15 +318,13 @@
                                 <i class="far fa-clock" style="margin-right: 0.25rem;"></i> {{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') : '-' }}
                             </td>
                             <td style="vertical-align: middle;">
-                                @if ($isPast)
-                                    <span style="padding: 0.2rem 0.55rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: #fee2e2; color: #991b1b; display: inline-flex; align-items: center; gap: 0.25rem;">
-                                        <i class="fas fa-circle-exclamation"></i> Berakhir
-                                    </span>
-                                @else
-                                    <span style="padding: 0.2rem 0.55rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: #d1fae5; color: #065f46; display: inline-flex; align-items: center; gap: 0.25rem;">
-                                        <i class="fas fa-check-circle"></i> Aktif
-                                    </span>
-                                @endif
+                                <span data-deadline-badge
+                                      @if($assignment->due_at) data-due-ms="{{ $assignment->due_at->getTimestampMs() }}" @endif
+                                      data-active-text="Aktif"
+                                      data-expired-text="Berakhir"
+                                      style="padding: 0.2rem 0.55rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: {{ $isPast ? '#fee2e2' : '#d1fae5' }}; color: {{ $isPast ? '#991b1b' : '#065f46' }}; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                    {{ $isPast ? 'Berakhir' : 'Aktif' }}
+                                </span>
                             </td>
                             <td style="text-align: center; vertical-align: middle;">
                                 <a href="{{ route($rolePrefix . '.assignments.show', $assignment->id) }}" class="btn btn-sm" style="background: #3b82f6; padding: 0.25rem 0.6rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.35rem;">
@@ -332,6 +335,9 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     @endif
+
+    <x-realtime-deadline-script />
 </x-layout>

@@ -27,7 +27,16 @@ class Assignment extends Model
     {
         return [
             'due_at' => 'datetime',
+            'allow_late' => 'boolean',
         ];
+    }
+
+    /**
+     * Tentukan apakah waktu server saat ini sudah melewati batas waktu pengumpulan.
+     */
+    public function isPastDeadline(): bool
+    {
+        return $this->due_at !== null && now()->greaterThan($this->due_at);
     }
 
     public function course(): BelongsTo

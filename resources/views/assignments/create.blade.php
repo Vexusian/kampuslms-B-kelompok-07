@@ -43,6 +43,24 @@
                 @enderror
             </div>
 
+            <div class="form-group" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem 1rem;">
+                <input type="hidden" name="allow_late" value="0">
+                <label for="allow_late" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; cursor: pointer;">
+                    <input type="checkbox"
+                           id="allow_late"
+                           name="allow_late"
+                           value="1"
+                           {{ old('allow_late', true) ? 'checked' : '' }}>
+                    <span>Izinkan pengumpulan terlambat setelah tenggat waktu</span>
+                </label>
+                <small style="color: #64748b; display: block;">
+                    Jika dicentang, mahasiswa masih dapat mengumpulkan setelah deadline dengan status <strong>Terlambat</strong>. Jika tidak, pengumpulan otomatis ditutup saat deadline lewat.
+                </small>
+                @error('allow_late')
+                    <div class="text-error">{{ $message }}</div>
+                @enderror
+            </div>
+
             <div class="form-group">
                 <label for="description">Instruksi & Kriteria Tugas</label>
                 <textarea id="description" 

@@ -34,6 +34,7 @@ class UpdateAssignmentRequest extends FormRequest
             'description'  => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
             'due_at'       => ['required', 'date'],
+            'allow_late'   => ['nullable', 'boolean'],
         ];
     }
 

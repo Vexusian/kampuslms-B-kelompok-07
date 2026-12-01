@@ -6,34 +6,30 @@ KampusLMS adalah sistem manajemen pembelajaran berbasis web menggunakan Laravel 
 
 ---
 
-## Anggota dan Pembagian Kerja
+## Anggota
 
-Pembagian kerja berikut disusun berdasarkan riwayat kontribusi pada repositori (`git shortlog`):
-
-| Nama | NIM | Akun Git | Bagian yang Dikerjakan |
-|---|---|---|---|
-| Vanessa Marie Tandiarru | 10251118 | `Vexusian` / `Vanessa Marie Tandiarru` | Autentikasi & otorisasi (Policy/Gate), caching dashboard, fitur impor/ekspor CSV & XLSX (`DataExchangeController`), konfigurasi deployment Railway/Docker, serta perbaikan konsistensi penugasan |
-| Wahyu Ramadan | 10241074 | `wahyyrmdann` / `forbidenperson` | Inisialisasi proyek, sistem event & queue notifikasi (`NotificationController`, Listeners), pengelolaan materi, serta refactoring `DataExchangeService` dan fitur diferensiasi |
-| Zalfa Putri Sopyandi | 10241076 | `ZalfaPutriSopyandi` / `Zalfa Putri` | Perancangan skema database & migrasi, pengujian fitur & keamanan (`Minggu14FeatureTest`), validasi upload materi, serta perbaikan tampilan mata kuliah |
-| Tresia Uyang | 10241072 | `10241072-jpg` / `Tresia` | Antarmuka Blade UI, penyesuaian pesan notifikasi, pengujian akun demo & responsivitas mobile, serta dokumentasi praktikum |
+| Nama | NIM | Bagian yang Dikerjakan |
+|---|---|---|
+| Vanessa Marie Tandiarru | 10251118 | Inisialisasi proyek, autentikasi & otorisasi, fitur impor/ekspor data, dan konfigurasi deployment produksi |
+| Wahyu Ramadan | 10241074 | Sistem notifikasi antrean, pengelolaan materi, dan penyempurnaan fitur diferensiasi |
+| Zalfa Putri Sopyandi | 10241076 | Skema basis data & migrasi, pengujian keamanan & fitur, validasi materi, dan tampilan mata kuliah |
+| Tresia Uyang | 10241072 | Antarmuka pengguna (Blade UI), responsivitas tampilan mobile, pengujian akun demo, dan dokumentasi |
 
 ---
 
 ## Fitur
 
-### Fitur Wajib
-- **Autentikasi & Otorisasi Berbasis Peran:** Pemisahan hak akses untuk `admin`, `dosen`, dan `mahasiswa` dengan middleware role, Laravel Policy (`Gate::authorize`), serta proteksi login (`throttle:5,1`).
-- **Mata Kuliah & Enrollment:** Pengelolaan mata kuliah oleh admin, penugasan dosen pengampu, dan pendaftaran mahasiswa ke kelas.
-- **Materi Perkuliahan:** Unggah materi berbentuk teks, tautan eksternal, atau berkas privat (PDF/DOC/PPT) yang dilindungi otorisasi saat diunduh.
-- **Penugasan & Pengumpulan Tugas:** Pembuatan tugas dengan batas waktu (`due_at`), opsi keterlambatan (`allow_late`), pencatatan status tepat waktu/terlambat di server, penyimpanan berkas di disk privat (`storage/app/private`), dan proteksi unduhan anti-IDOR.
-- **Penilaian & Rekap Nilai:** Pemberian nilai (0–100) serta umpan balik oleh dosen pengampu dan halaman rekap nilai per mata kuliah.
-- **Notifikasi Asinkron:** Pengiriman notifikasi tugas baru dan nilai masuk melalui Event, Listener (`ShouldQueue`), dan database queue worker.
-- **REST API:** Endpoint terproteksi Laravel Sanctum untuk autentikasi token, mata kuliah, tugas, pengumpulan, penilaian, dan notifikasi.
+### Wajib
+- **Manajemen Akun & Peran:** Login dan pemisahan hak akses untuk Admin, Dosen, dan Mahasiswa.
+- **Mata Kuliah & Peserta Kelas:** Pengelolaan data mata kuliah, penugasan dosen pengampu, dan pendaftaran mahasiswa ke kelas.
+- **Materi Perkuliahan:** Berbagi materi ajar berupa berkas dokumen maupun tautan eksternal untuk mahasiswa terdaftar.
+- **Penugasan & Pengumpulan:** Pembuatan tugas dengan batas waktu dan opsi izin keterlambatan, serta pengumpulan jawaban oleh mahasiswa.
+- **Penilaian & Rekap Nilai:** Pemberian nilai beserta catatan umpan balik dan halaman rekap nilai per mata kuliah.
+- **Notifikasi:** Pemberitahuan otomatis di dalam aplikasi saat ada tugas baru atau nilai yang sudah keluar.
 
-### Fitur Diferensiasi: Impor & Ekspor Data Akademik (CSV / XLSX)
-- Impor data mahasiswa massal dan impor nilai mata kuliah oleh dosen pengampu melalui `DataExchangeController`, `DataExchangeService`, dan `SimpleSpreadsheetService`.
-- Ekspor rekapitulasi nilai akhir dan huruf mutu dalam format CSV dan XLSX dengan sanitasi formula injection.
-- Pencatatan riwayat proses impor ke tabel `import_logs` beserta validasi batas skor, kepesertaan kelas, dan pencegahan overwrite role admin/dosen.
+### Diferensiasi: Impor & Ekspor Data (CSV / XLSX)
+- Impor data akun mahasiswa secara massal oleh Admin menggunakan format CSV atau XLSX.
+- Ekspor dan impor rekap nilai mata kuliah beserta nilai akhir dan huruf mutu dalam format CSV atau XLSX oleh Dosen pengampu.
 
 ---
 
@@ -156,7 +152,7 @@ Langkah deployment lengkap dari awal beserta bukti pengujian keamanan produksi t
 - [docs/performa.md](docs/performa.md) — pengukuran query N+1, eager loading, indexing, dan caching
 - [docs/deployment.md](docs/deployment.md) — panduan deployment Railway dan hasil verifikasi keamanan produksi
 - [docs/debugging.md](docs/debugging.md) — studi kasus debugging sepanjang semester dan test pencegah regresinya
-- `docs/integrasi.md` — dokumentasi uji alur penuh di server produksi *(dibuat setelah pengujian produksi dijalankan)*
+- `docs/integrasi.md` — hasil uji alur penuh di server produksi
 
 ---
 

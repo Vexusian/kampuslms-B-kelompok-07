@@ -15,22 +15,13 @@
 
 ### A. Alur Fitur (Dipelajari & Dijelaskan Ulang Tanpa Bantuan A)
 
-1. **Pemicuan Event (*Trigger*):**
-   - **Tugas Baru Dipublikasikan:** Saat dosen menyimpan tugas baru melalui `Api\AssignmentController@store` (maupun jalur web), sistem memanggil `AssignmentPublished::dispatch($assignment)`.
-   - **Nilai Diberikan:** Saat dosen menyimpan nilai melalui `SubmissionController@grade` atau `Api\SubmissionController@grade` (serta saat impor nilai di `DataExchangeService@importGrades`), sistem memanggil `GradeSubmitted::dispatch($grade)`.
-2. **Pemrosesan Asinkron via Antrean (*Database Queue*):**
-   - Listener `SendAssignmentPublishedNotification` dan `SendGradeSubmittedNotification` mengimplementasikan `ShouldQueue` (dengan `$tries = 3` dan `backoff() = [10, 30, 60]`), sehingga pengiriman notifikasi tidak memblokir respons HTTP dosen.
-   - Job dicatat ke tabel `jobs` dan dieksekusi oleh `php artisan queue:work`.
-   - Listener melakukan *eager loading* (`loadMissing('course.students')` pada tugas baru, dan `loadMissing('submission.student', 'submission.assignment.course')` pada nilai) untuk mencegah masalah query $N+1$.
-3. **Penyimpanan Payload Notifikasi:**
-   - `NewAssignmentNotification` mengirim notifikasi ke seluruh mahasiswa yang terdaftar di mata kuliah terkait via `Notification::send($students, ...)`.
-   - `GradeSubmittedNotification` mengirim notifikasi khusus hanya ke mahasiswa pemilik submission (`$student->notify(...)`). Demi privasi data penilaian, payload `toArray()` pada `notifications.data` **tidak menyertakan skor angka maupun teks umpan balik**, melainkan hanya judul tugas, nama mata kuliah, `submission_id`, dan pesan ajakan membuka detail.
-4. **Tampilan UI & Penandaan Dibaca:**
-   - Pada navbar di `resources/views/components/layout.blade.php`, pengguna yang terautentikasi melihat ikon lonceng dengan badge merah yang menghitung `auth()->user()->unreadNotifications->count()`.
-   - Halaman daftar notifikasi tersedia di `GET /notifications` (`resources/views/notifications/index.blade.php`).
-   - Saat notifikasi diklik (`PATCH /notifications/{id}/read`), `NotificationController@markAsRead` menandai `read_at`, lalu mengarahkan pengguna sesuai `data['type']`:
-     - `new_assignment` $\rightarrow$ ke `assignments.show`
-     - `grade_submitted` / `grade_received` $\rightarrow$ ke `submissions.show`
+
+Fitur notifikasi yang dikembangkan oleh Zalfa dimulai ketika dosen menekan tombol submit penugasan atau submit nilai. Di balik layar, controller menjalankan AssignmentPublished::dispatch($assignment) atau GradeSubmitted::dispatch($grade) untuk memicu event bahwa telah terjadi aksi penugasan atau penilaian.
+
+Setelah event disiarkan, notifikasi tidak langsung dikirim saat itu juga secara langsung (synchronous). Pemrosesan notifikasi diserahkan kepada listener (SendAssignmentPublishedNotification dan SendGradeSubmittedNotification) yang mengimplementasikan interface ShouldQueue. Dengan ShouldQueue, pemrosesan notifikasi dimasukkan ke dalam antrean (queue) di latar belakang dan diselesaikan oleh queue worker secara asinkron. Hal ini membuat respons controller sangat cepat, sehingga dosen tidak perlu menunggu seluruh mahasiswa menerima notifikasi dan bisa langsung meninggalkan halaman tersebut.
+
+Di dalam listener, digunakan pula fungsi loadMissing() untuk memuat data mahasiswa dan relasi terkait secara efisien, sehingga mencegah terjadinya query berulang ($N+1$) ke basis data.
+
 
 ### B. Pertanyaan yang Diajukan Selama Sesi
 
@@ -44,18 +35,23 @@
 ---
 
 ## 2. Sesi 2 — Pertukaran Peran (Penjelasan dari B ke A)
+1. **Lapisan Database & Antrean :**
+   - Menambahkan 3 migrasi bawaan antrean Laravel: `create_jobs_table`, `create_failed_jobs_table`, dan `create_job_batches_table` sebagai tempat menyimpan antrean background job saat `QUEUE_CONNECTION=database`.
+   - Mendaftarkan 3 rute web di bawah middleware `auth` pada `routes/web.php`:
+     - `GET /notifications` $\rightarrow$ `NotificationController@index` (`notifications.index`)
+     - `PATCH /notifications/{id}/read` $\rightarrow$ `NotificationController@markAsRead` (`notifications.read`)
+     - `PATCH /notifications/read-all` $\rightarrow$ `NotificationController@markAllAsRead` (`notifications.markAllAsRead`)
+2. **Lapisan Event, Listener, & Notification :**
+   - Membuat 2 Event: `AssignmentPublished` (dipicu saat tugas dibuat) dan `SubmissionGraded` (dipicu saat nilai diberikan).
+   - Membuat 2 Listener `ShouldQueue`: `SendNewAssignmentNotification` dan `SendGradeNotification` untuk memproses pengiriman notifikasi secara asinkron di background agar tidak memperlambat respons HTTP.
+   - Membuat 2 Notification kanal `database`: `NewAssignmentNotification` dan `GradeReceivedNotification`.
+3. **Lapisan Controller & Trigger:**
+   - Menambahkan `AssignmentPublished::dispatch($assignment)` di `AssignmentController@store` dan `SubmissionGraded::dispatch($grade)` di `SubmissionController@grade`.
+   - Membuat `NotificationController` dengan tiga aksi utama:
+     - `index()`: mengambil notifikasi user login dengan `latest()->paginate(20)` dan merender view `notifications.index`.
+     - `markAsRead()`: menandai satu notifikasi sebagai sudah dibaca (`markAsRead()`), lalu melakukan redirect otomatis berdasarkan `data['type']` (`new_assignment` ke `assignments.show`, `grade_received` ke `submissions.show`).
+     - `markAllAsRead()`: menandai seluruh `unreadNotifications` milik user sebagai sudah dibaca.
 
-- **Pembuat Fitur (Menjelaskan):** Wahyu Ramadan
-- **Pendengar & Penanya:** Zalfa Putri Sopyandi
-- **Fitur yang Dijelaskan:** **Impor/Ekspor Data Mahasiswa & Nilai (CSV/XLSX)** (`DataExchangeController`, `DataExchangeService`, `SimpleSpreadsheetService`)
-
-### Ringkasan Alur yang Dijelaskan
-1. **Pemisahan Lapisan (*Thin Controller & Service*):** `DataExchangeController` hanya menangani otorisasi peran/kepemilikan kelas, pengecekan status `archived`, dan validasi file upload (`mimes:csv,txt,xlsx`, maks 2 MB), sedangkan pemrosesan data ditangani oleh `DataExchangeService`.
-2. **Dukungan CSV & XLSX Mandiri:** `SimpleSpreadsheetService` membaca dan men-stream file CSV (UTF-8 BOM) dan XLSX (OpenXML via `ZipArchive`) tanpa library eksternal.
-3. **Keamanan & Integritas Data:**
-   - Sanitasi **CSV/Formula Injection (CWE-1236)** lewat `sanitizeCell()` (menambahkan `'` pada sel berawalan `=`, `+`, `-`, `@`, `\t`, `\r`).
-   - Proteksi anti-eskalasi role pada impor mahasiswa (akun `admin`/`dosen` tidak bisa ditimpa).
-   - Validasi keterdaftaran `course_user` dan batas `max_score` pada impor nilai, dibungkus `DB::transaction`, lalu dicatat ke tabel audit `import_logs`.
 
 ---
 

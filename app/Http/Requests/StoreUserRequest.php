@@ -7,11 +7,11 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreUserRequest extends FormRequest
 {
     /**
-     * Akses CRUD pengguna dibatasi oleh middleware role:admin pada definisi route.
+     * Akses CRUD pengguna dibatasi hanya untuk admin.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'admin';
     }
 
     public function rules(): array
@@ -21,6 +21,7 @@ class StoreUserRequest extends FormRequest
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'nim_nip'  => ['nullable', 'string', 'max:50', 'unique:users,nim_nip'],
             'password' => ['required', 'string', 'min:8'],
+            'role'     => ['sometimes', 'required', 'in:admin,dosen,mahasiswa'],
         ];
     }
 
@@ -43,6 +44,9 @@ class StoreUserRequest extends FormRequest
             'password.required' => 'Password wajib diisi.',
             'password.string'   => 'Password harus berupa teks.',
             'password.min'      => 'Password minimal harus 8 karakter.',
+
+            'role.required'     => 'Peran pengguna wajib dipilih.',
+            'role.in'           => 'Peran pengguna tidak valid.',
         ];
     }
 }

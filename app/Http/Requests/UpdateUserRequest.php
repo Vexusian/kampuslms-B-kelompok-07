@@ -8,11 +8,11 @@ use Illuminate\Validation\Rule;
 class UpdateUserRequest extends FormRequest
 {
     /**
-     * Akses CRUD pengguna dibatasi oleh middleware role:admin pada definisi route.
+     * Akses CRUD pengguna dibatasi hanya untuk admin.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'admin';
     }
 
     public function rules(): array
@@ -37,6 +37,7 @@ class UpdateUserRequest extends FormRequest
                 Rule::unique('users', 'nim_nip')->ignore($userId),
             ],
             'password' => ['nullable', 'string', 'min:8'],
+            'role'     => ['sometimes', 'required', 'in:admin,dosen,mahasiswa'],
         ];
     }
 
@@ -58,6 +59,9 @@ class UpdateUserRequest extends FormRequest
 
             'password.string'   => 'Password harus berupa teks.',
             'password.min'      => 'Password minimal harus 8 karakter.',
+
+            'role.required'     => 'Peran pengguna wajib dipilih.',
+            'role.in'           => 'Peran pengguna tidak valid.',
         ];
     }
 }

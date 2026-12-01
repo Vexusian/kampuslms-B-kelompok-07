@@ -147,4 +147,43 @@ class Minggu15DeadlineConsistencyTest extends TestCase
             ->assertSee('Halaman Tidak Ditemukan')
             ->assertSee('HTTP 404');
     }
+
+    public function test_admin_dapat_menambah_dan_mengubah_user_dengan_role_dosen(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('admin.users.store'), [
+            'name' => 'Dr. Dosen Baru',
+            'email' => 'dosen.baru@kampuslms.test',
+            'nim_nip' => '198801012020011001',
+            'password' => 'password123',
+            'role' => 'dosen',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $createdUser = User::where('email', 'dosen.baru@kampuslms.test')->firstOrFail();
+        $this->assertSame('dosen', $createdUser->role);
+
+        $this->actingAs($admin)->put(route('admin.users.update', $createdUser), [
+            'name' => 'Dr. Dosen Baru Updated',
+            'email' => 'dosen.baru@kampuslms.test',
+            'nim_nip' => '198801012020011001',
+            'role' => 'admin',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertSame('admin', $createdUser->fresh()->role);
+    }
+
+    public function test_non_admin_ditolak_menambah_user(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+
+        $this->actingAs($dosen)->post(route('admin.users.store'), [
+            'name' => 'User Ilegal',
+            'email' => 'ilegal@kampuslms.test',
+            'password' => 'password123',
+            'role' => 'admin',
+        ])->assertStatus(403);
+
+        $this->assertDatabaseMissing('users', ['email' => 'ilegal@kampuslms.test']);
+    }
 }

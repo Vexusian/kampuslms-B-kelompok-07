@@ -78,7 +78,7 @@ Memasang listener `DB::listen` pada `app/Providers/AppServiceProvider.php`:
    - *Pengumpulan Tugas:* Sukses tepat waktu, ditolak setelah deadline jika `allow_late` false, ditolak untuk yang tidak terdaftar, dan pencegahan submit ganda.
    - *Unduhan Berkas Privat:* Unduhan materi dan unduhan submission ditolak untuk bukan pemilik (proteksi IDOR).
    - *Penilaian:* Sukses oleh dosen pengampu, ditolak untuk dosen lain.
-   - *Notifikasi:* Event ter-dispatch saat tugas dibuat dan saat nilai diberikan.
+   - *Notifikasi:* Event ter-dispatch saat tugas dibuat dan saat nilai diberikan.q
    Kontribusi saya (Tresia) adalah melakukan verifikasi dan pengetesan lokal suite `Minggu14FeatureTest` (22 passed) bersama seluruh rangkaian test sebelumnya, sehingga total pengujian mencapai 76 test (100% hijau).
 
 ### 2. **Sinkronisasi Matriks Keamanan (`docs/keamanan.md`):**  

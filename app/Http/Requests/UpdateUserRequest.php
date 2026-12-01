@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 class UpdateUserRequest extends FormRequest
 {
     /**
-     * TODO: Ganti dengan Policy pada minggu ke‑7.
+     * Akses CRUD pengguna dibatasi oleh middleware role:admin pada definisi route.
      */
     public function authorize(): bool
     {

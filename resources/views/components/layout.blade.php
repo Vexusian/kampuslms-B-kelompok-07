@@ -162,13 +162,35 @@
             color: #fff;
             border-color: #2563eb;
         }
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 768px) {
+            nav {
+                padding: 0.85rem 1rem;
+                gap: 0.75rem;
+            }
+            main {
+                margin: 0.75rem;
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            th, td {
+                padding: 0.55rem 0.65rem;
+                font-size: 0.875rem;
+            }
+        }
     </style>
 </head>
 <body>
 
     @if (!request()->routeIs('login'))
     <nav style="justify-content: space-between; flex-wrap: wrap;">
-        <div style="display: flex; gap: 1.5rem; align-items: center;">
+        <div style="display: flex; gap: 0.75rem 1.25rem; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="fas fa-home"></i> Dashboard</a>
             <a href="{{ route('courses.index') }}" class="{{ request()->is('courses*') ? 'active' : '' }}"><i class="fas fa-book"></i> Mata Kuliah</a>
             <a href="{{ route('tentang') }}" class="{{ request()->routeIs('tentang') ? 'active' : '' }}"><i class="fas fa-info-circle"></i> Tentang</a>

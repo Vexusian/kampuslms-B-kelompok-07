@@ -214,7 +214,7 @@
                             <i class="fas fa-clock"></i> Tenggat waktu telah lewat. Pengumpulan Anda saat ini akan dicatat sebagai <strong>Terlambat</strong>.
                         </div>
 
-                        <form action="{{ route('mahasiswa.assignments.submissions.store', $assignment->id) }}" method="POST" enctype="multipart/form-data">
+                        <form action="{{ route('mahasiswa.assignments.submissions.store', $assignment->id) }}" method="POST" enctype="multipart/form-data" novalidate>
                             @csrf
                             <div class="form-group mb-3">
                                 <label for="file" style="font-weight: 600; color: #334155; margin-bottom: 0.35rem; display: block;">

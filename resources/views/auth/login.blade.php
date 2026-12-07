@@ -15,7 +15,7 @@
             </div>
         @endif
 
-        <form action="{{ route('login.post') }}" method="POST" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <form action="{{ route('login.post') }}" method="POST" novalidate style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
             @csrf
 
             <div class="form-group" style="margin-bottom: 1.25rem;">
@@ -24,9 +24,12 @@
                 </label>
                 <div style="position: relative;">
                     <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                           class="form-control" style="padding-left: 2.25rem;" placeholder="nama@kampuslms.test">
+                           class="form-control" style="padding-left: 2.25rem; {{ $errors->has('email') ? 'border-color: #dc2626;' : '' }}" placeholder="nama@kampuslms.test">
                     <i class="fas fa-envelope" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
                 </div>
+                @error('email')
+                    <div class="text-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="form-group" style="margin-bottom: 1.25rem;">
@@ -35,9 +38,12 @@
                 </label>
                 <div style="position: relative;">
                     <input type="password" id="password" name="password" required
-                           class="form-control" style="padding-left: 2.25rem;" placeholder="••••••••">
+                           class="form-control" style="padding-left: 2.25rem; {{ $errors->has('password') ? 'border-color: #dc2626;' : '' }}" placeholder="••••••••">
                     <i class="fas fa-key" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
                 </div>
+                @error('password')
+                    <div class="text-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.85rem;">

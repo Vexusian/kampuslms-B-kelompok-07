@@ -13,7 +13,7 @@
             <strong style="color: #0f172a; font-size: 1.1rem;">{{ $course->code }} - {{ $course->name }}</strong>
         </div>
 
-        <form action="{{ route('dosen.courses.materials.store', $course->id) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('dosen.courses.materials.store', $course->id) }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
 
             {{-- Judul Materi --}}

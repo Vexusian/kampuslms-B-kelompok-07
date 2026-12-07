@@ -125,20 +125,28 @@
                 <i class="fas fa-edit" style="color: #2563eb; margin-right: 0.4rem;"></i> Form Penilaian Dosen
             </h3>
 
-            <form action="{{ route('submissions.grade', $submission->id) }}" method="POST">
+            <form action="{{ route('submissions.grade', $submission->id) }}" method="POST" novalidate>
                 @csrf
                 @method('PUT')
 
-                <div class="form-group" style="max-width: 200px;">
+                <div class="form-group" style="max-width: 220px;">
                     <label for="score">Nilai Angka (0-100) <span style="color: #ef4444;">*</span></label>
                     <input type="number" id="score" name="score" min="0" max="100" step="1"
-                           class="form-control" value="{{ old('score', $submission->grade?->score) }}" required>
+                           class="form-control" value="{{ old('score', $submission->grade?->score) }}"
+                           style="{{ $errors->has('score') ? 'border-color: #dc2626;' : '' }}" required>
+                    @error('score')
+                        <div class="text-error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="form-group">
                     <label for="feedback">Umpan Balik / Catatan Evaluasi</label>
                     <textarea id="feedback" name="feedback" rows="4" class="form-control"
+                              style="{{ $errors->has('feedback') ? 'border-color: #dc2626;' : '' }}"
                               placeholder="Tuliskan catatan evaluasi untuk mahasiswa...">{{ old('feedback', $submission->grade?->feedback) }}</textarea>
+                    @error('feedback')
+                        <div class="text-error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <button type="submit" class="btn btn-success">

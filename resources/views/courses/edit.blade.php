@@ -1,7 +1,7 @@
 <x-layout title="Edit Mata Kuliah">
     <h1>Edit Mata Kuliah: {{ $course->name }}</h1>
 
-    <form action="{{ route('courses.update', $course->id) }}" method="POST" style="max-width: 600px;">
+    <form action="{{ route('courses.update', $course->id) }}" method="POST" novalidate style="max-width: 600px;">
         @csrf
         @method('PUT')
 

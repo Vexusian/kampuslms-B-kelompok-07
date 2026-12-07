@@ -8,7 +8,7 @@
     <h1>Tambah User Baru</h1>
 
     <div style="background: #f8fafc; padding: 1.75rem; border-radius: 8px; border: 1px solid #e2e8f0; max-width: 600px;">
-    <form action="{{ route('admin.users.store') }}" method="POST">
+    <form action="{{ route('admin.users.store') }}" method="POST" novalidate>
         @csrf
 
         <div class="form-group">

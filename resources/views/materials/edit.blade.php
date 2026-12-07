@@ -13,7 +13,7 @@
             <strong style="color: #0f172a; font-size: 1.1rem;">{{ $material->course->code }} - {{ $material->course->name }}</strong>
         </div>
 
-        <form action="{{ route('dosen.materials.update', $material->id) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('dosen.materials.update', $material->id) }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
 

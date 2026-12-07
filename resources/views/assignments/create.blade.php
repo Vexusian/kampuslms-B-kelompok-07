@@ -13,7 +13,7 @@
             <strong style="color: #0f172a; font-size: 1.1rem;">{{ $course->code }} - {{ $course->name }}</strong>
         </div>
 
-        <form action="{{ route('dosen.courses.assignments.store', $course->id) }}" method="POST">
+        <form action="{{ route('dosen.courses.assignments.store', $course->id) }}" method="POST" novalidate>
             @csrf
 
             <div class="form-group">

@@ -130,6 +130,9 @@
                     <th style="text-align: center;">SKS</th>
                     <th>Dosen</th>
                     <th>Status</th>
+                    @if($user && $user->role === 'mahasiswa')
+                        <th style="text-align: center;">Tugas Belum Dikumpul</th>
+                    @endif
                     <th style="text-align: center;">Aksi</th>
                 </tr>
             </thead>
@@ -152,6 +155,9 @@
                                 {{ ucfirst($course->status) }}
                             </span>
                         </td>
+                        @if($user && $user->role === 'mahasiswa')
+                            @include('courses.partials.unsubmitted-badge', ['course' => $course])
+                        @endif
                         <td>
                             <div class="flex gap-2" style="justify-content: center;">
                                 <a href="{{ route('courses.show', $course->id) }}" 
@@ -172,7 +178,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 2rem; color: #94a3b8;">
+                        <td colspan="{{ $user && $user->role === 'mahasiswa' ? 7 : 6 }}" style="text-align: center; padding: 2rem; color: #94a3b8;">
                             <i class="fas fa-inbox" style="font-size: 2rem;"></i>
                             <p style="margin-top: 0.5rem;">
                                 @if($user && $user->role === 'mahasiswa')

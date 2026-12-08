@@ -1,7 +1,7 @@
 <x-layout title="Tambah Mata Kuliah">
     <h1>Tambah Mata Kuliah Baru</h1>
 
-    <form action="{{ route('courses.store') }}" method="POST" style="max-width: 600px;">
+    <form action="{{ route('courses.store') }}" method="POST" novalidate style="max-width: 600px;">
         @csrf
 
         <div class="form-group">

@@ -195,6 +195,9 @@ class CourseController extends Controller
 
         $validated = $request->validate([
             'student_id' => 'required|exists:users,id',
+        ], [
+            'student_id.required' => 'Silakan pilih mahasiswa yang akan didaftarkan.',
+            'student_id.exists' => 'Mahasiswa yang dipilih tidak ditemukan.',
         ]);
 
         $student = User::where('id', $validated['student_id'])->where('role', 'mahasiswa')->firstOrFail();

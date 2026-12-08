@@ -155,18 +155,23 @@
 
             {{-- Form Tambah Mahasiswa ke Kelas --}}
             @if(isset($availableStudents) && $availableStudents->count() > 0)
-                <form action="{{ route('courses.enroll', $course->id) }}" method="POST" class="mb-4 flex gap-2" style="background: #f8fafc; padding: 1rem; border-radius: 6px; align-items: center; flex-wrap: wrap;">
+                <form action="{{ route('courses.enroll', $course->id) }}" method="POST" novalidate class="mb-4" style="background: #f8fafc; padding: 1rem; border-radius: 6px;">
                     @csrf
-                    <label for="student_id" style="font-size: 0.9rem; font-weight: 600; color: #334155;">Daftarkan Mahasiswa:</label>
-                    <select name="student_id" id="student_id" class="form-control" style="flex: 1; min-width: 250px;" required>
-                        <option value="">-- Pilih Mahasiswa Baru --</option>
-                        @foreach($availableStudents as $mhs)
-                            <option value="{{ $mhs->id }}">{{ $mhs->name }} (NIM: {{ $mhs->nim_nip ?? '-' }}) - {{ $mhs->email }}</option>
-                        @endforeach
-                    </select>
-                    <button type="submit" class="btn btn-success btn-sm">
-                        <i class="fas fa-plus-circle"></i> Tambahkan ke Kelas
-                    </button>
+                    <div class="flex gap-2" style="align-items: center; flex-wrap: wrap;">
+                        <label for="student_id" style="font-size: 0.9rem; font-weight: 600; color: #334155;">Daftarkan Mahasiswa:</label>
+                        <select name="student_id" id="student_id" class="form-control" style="flex: 1; min-width: 250px; {{ $errors->has('student_id') ? 'border-color: #dc2626;' : '' }}" required>
+                            <option value="">-- Pilih Mahasiswa Baru --</option>
+                            @foreach($availableStudents as $mhs)
+                                <option value="{{ $mhs->id }}" {{ old('student_id') == $mhs->id ? 'selected' : '' }}>{{ $mhs->name }} (NIM: {{ $mhs->nim_nip ?? '-' }}) - {{ $mhs->email }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fas fa-plus-circle"></i> Tambahkan ke Kelas
+                        </button>
+                    </div>
+                    @error('student_id')
+                        <div class="text-error" style="margin-top: 0.4rem;">{{ $message }}</div>
+                    @enderror
                 </form>
             @endif
 

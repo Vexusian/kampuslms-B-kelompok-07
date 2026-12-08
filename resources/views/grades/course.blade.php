@@ -325,13 +325,13 @@
         }
     </style>
     @if ($user->role === 'dosen' && $course->lecturer_id === $user->id)
-        <div id="importGradesModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
+        <div id="importGradesModal" style="display: {{ $errors->has('file') ? 'flex' : 'none' }}; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
             <div style="background: white; border-radius: 8px; max-width: 520px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); overflow: hidden;">
                 <div style="background: #f8fafc; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
                     <h3 style="margin: 0; font-size: 1.1rem; color: #0f172a;"><i class="fas fa-file-import" style="color: #0284c7;"></i> Impor Nilai Mahasiswa</h3>
                     <button type="button" onclick="document.getElementById('importGradesModal').style.display='none'" style="background: none; border: none; font-size: 1.25rem; color: #64748b; cursor: pointer;">&times;</button>
                 </div>
-                <form action="{{ route('courses.grades.import', $course) }}" method="POST" enctype="multipart/form-data" style="padding: 1.25rem;">
+                <form action="{{ route('courses.grades.import', $course) }}" method="POST" enctype="multipart/form-data" novalidate style="padding: 1.25rem;">
                     @csrf
                     <p style="font-size: 0.9rem; color: #475569; margin-bottom: 1rem;">
                         Unggah berkas CSV atau XLSX untuk memperbarui nilai secara massal. Sistem membaca kolom <code>ID Tugas</code>, <code>Nilai</code>, dan <code>Email Mahasiswa</code> atau <code>NIM</code>.
@@ -345,7 +345,10 @@
                     </div>
                     <div class="form-group mb-4">
                         <label for="grade_csv_file" style="font-weight: 600; font-size: 0.9rem;">Pilih Berkas (CSV/XLSX):</label>
-                        <input type="file" id="grade_csv_file" name="file" accept=".csv, .xlsx, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required class="form-control" style="padding: 0.4rem;">
+                        <input type="file" id="grade_csv_file" name="file" accept=".csv, .xlsx, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required class="form-control" style="padding: 0.4rem; {{ $errors->has('file') ? 'border-color: #dc2626;' : '' }}">
+                        @error('file')
+                            <div class="text-error">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
                         <button type="button" onclick="document.getElementById('importGradesModal').style.display='none'" class="btn btn-secondary">Batal</button>

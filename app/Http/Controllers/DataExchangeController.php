@@ -41,6 +41,11 @@ class DataExchangeController extends Controller
     {
         $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:2048'],
+        ], [
+            'file.required' => 'Silakan pilih berkas CSV atau XLSX terlebih dahulu.',
+            'file.file' => 'Berkas yang diunggah tidak valid.',
+            'file.mimes' => 'Format berkas harus berupa CSV atau XLSX.',
+            'file.max' => 'Ukuran berkas maksimal 2 MB.',
         ]);
 
         $result = $this->dataExchangeService->importStudents(
@@ -105,6 +110,11 @@ class DataExchangeController extends Controller
 
         $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:2048'],
+        ], [
+            'file.required' => 'Silakan pilih berkas CSV atau XLSX terlebih dahulu.',
+            'file.file' => 'Berkas yang diunggah tidak valid.',
+            'file.mimes' => 'Format berkas harus berupa CSV atau XLSX.',
+            'file.max' => 'Ukuran berkas maksimal 2 MB.',
         ]);
 
         $result = $this->dataExchangeService->importGrades(

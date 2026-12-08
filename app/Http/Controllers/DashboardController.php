@@ -44,7 +44,12 @@ class DashboardController extends Controller
             });
 
             $enrolledCourseIds = $user->courses()->pluck('courses.id');
-            $recentCourses = $user->courses()->with('lecturer')->latest()->take(5)->get();
+            $recentCourses = $user->courses()
+                ->with('lecturer')
+                ->withStudentAssignmentSummary($user)
+                ->latest()
+                ->take(5)
+                ->get();
             $recentAssignments = Assignment::whereIn('course_id', $enrolledCourseIds)
                 ->with(['course', 'submissions' => function ($q) use ($user) {
                     $q->where('user_id', $user->id);

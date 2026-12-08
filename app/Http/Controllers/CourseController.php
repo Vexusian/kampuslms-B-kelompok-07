@@ -47,6 +47,10 @@ class CourseController extends Controller
         // Eager load lecturer untuk mencegah N+1
         $query->with('lecturer');
 
+        if ($user && $user->role === 'mahasiswa') {
+            $query->withStudentAssignmentSummary($user);
+        }
+
         // Pencarian (Search) dengan parameter binding
         if (!empty($validated['q'])) {
             $search = $validated['q'];

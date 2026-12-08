@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,6 +49,21 @@ class Course extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(Assignment::class);
+    }
+
+    /**
+     * Muat jumlah total tugas dan jumlah tugas yang belum dikumpulkan oleh mahasiswa tertentu.
+     */
+    public function scopeWithStudentAssignmentSummary(Builder $query, User $student): Builder
+    {
+        return $query->withCount([
+            'assignments',
+            'assignments as unsubmitted_assignments_count' => function ($assignmentQuery) use ($student) {
+                $assignmentQuery->whereDoesntHave('submissions', function ($submissionQuery) use ($student) {
+                    $submissionQuery->where('user_id', $student->id);
+                });
+            },
+        ]);
     }
 
     /**

@@ -21,21 +21,21 @@
             color: #334155;
             line-height: 1.6;
         }
-        nav { 
+        nav.top-nav { 
             background: #0f172a;
             padding: 1rem 2rem; 
             display: flex; 
             gap: 1.5rem; 
             align-items: center;
         }
-        nav a { 
+        nav.top-nav a { 
             color: #f8fafc; 
             text-decoration: none; 
             font-weight: 600; 
             font-size: 0.95rem;
             transition: color 0.2s;
         }
-        nav a:hover, nav a.active { color: #38bdf8; }
+        nav.top-nav a:hover, nav.top-nav a.active { color: #38bdf8; }
         main { 
             max-width: 1100px; 
             margin: 2rem auto; 
@@ -138,6 +138,7 @@
         /* Pagination (Laravel default) – smaller buttons */
         .pagination {
             display: flex;
+            flex-wrap: wrap;
             gap: 0.25rem;
             list-style: none;
             padding: 0;
@@ -146,7 +147,7 @@
         .pagination li a,
         .pagination li span {
             display: block;
-            padding: 0.25rem 0.5rem;
+            padding: 0.35rem 0.7rem;
             border: 1px solid #cbd5e1;
             border-radius: 4px;
             background: #f1f5f9;
@@ -162,13 +163,17 @@
             color: #fff;
             border-color: #2563eb;
         }
+        .pagination .disabled span {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
         .table-responsive {
             width: 100%;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
         @media (max-width: 768px) {
-            nav {
+            nav.top-nav {
                 padding: 0.85rem 1rem;
                 gap: 0.75rem;
             }
@@ -189,7 +194,7 @@
 <body>
 
     @if (!request()->routeIs('login'))
-    <nav style="justify-content: space-between; flex-wrap: wrap;">
+    <nav class="top-nav" style="justify-content: space-between; flex-wrap: wrap;">
         <div style="display: flex; gap: 0.75rem 1.25rem; align-items: center; flex-wrap: wrap;">
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="fas fa-home"></i> Dashboard</a>
             <a href="{{ route('courses.index') }}" class="{{ request()->is('courses*') ? 'active' : '' }}"><i class="fas fa-book"></i> Mata Kuliah</a>
